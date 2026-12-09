@@ -130,10 +130,25 @@ public class MainActivity extends Activity {
     }
 
     private void showLevels() {
-        base("MAIN LEVELS", "SELECT A LEVEL  •  URCLAIM GDPS");
-        addLevel("Coming Soon", "URCLAIM", "NORMAL", lime);
-        addLevel("Community Levels", "PLAYERS", "ONLINE SOON", gold);
-        TextView note = label("The level browser is ready for its server connection. These are menu placeholders, not playable levels yet.", 13, Color.WHITE, false);
+        base("MAIN LEVELS", "OFFICIAL MAIN-LEVEL TITLES  •  URCLAIM STYLE");
+        String[][] levels = {
+            {"Stereo Madness", "EASY", "1"}, {"Back on Track", "EASY", "2"},
+            {"Polargeist", "NORMAL", "3"}, {"Dry Out", "NORMAL", "4"},
+            {"Base After Base", "HARD", "5"}, {"Can't Let Go", "HARD", "6"},
+            {"Jumper", "HARDER", "7"}, {"Time Machine", "HARDER", "8"},
+            {"Cycles", "HARDER", "9"}, {"xStep", "INSANE", "10"},
+            {"Clutterfunk", "INSANE", "11"}, {"Theory of Everything", "INSANE", "12"},
+            {"Electroman Adventures", "INSANE", "13"}, {"Clubstep", "DEMON", "14"},
+            {"Electrodynamix", "INSANE", "15"}, {"Hexagon Force", "INSANE", "16"},
+            {"Blast Processing", "HARDER", "17"}, {"Theory of Everything 2", "DEMON", "18"},
+            {"Geometrical Dominator", "HARDER", "19"}, {"Deadlocked", "DEMON", "20"},
+            {"Fingerdash", "INSANE", "21"}, {"Dash", "INSANE", "22"}
+        };
+        int[] colors = {lime, gold, Color.CYAN, Color.MAGENTA};
+        for (int i = 0; i < levels.length; i++) {
+            addLevel(levels[i][0], "MAIN LEVEL " + levels[i][2], levels[i][1], colors[i % colors.length]);
+        }
+        TextView note = label("All 22 main-level titles are listed here. These are URCLAIM-styled menu entries, not playable level files; gameplay needs a compatible game client and authorized level data/server.", 13, Color.WHITE, false);
         note.setPadding(dp(4), dp(14), dp(4), dp(8));
         root.addView(note);
         addButton("BACK", () -> showHome());
