@@ -4,22 +4,37 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
     private LinearLayout root;
+    private final int sky = Color.rgb(20, 105, 174);
+    private final int deep = Color.rgb(8, 48, 91);
+    private final int lime = Color.rgb(119, 220, 48);
+    private final int gold = Color.rgb(255, 205, 40);
+
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
 
-    private TextView label(String value, int size, boolean bold) {
+    private GradientDrawable shape(int color, int stroke) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(8));
+        d.setStroke(dp(3), stroke);
+        return d;
+    }
+
+    private TextView label(String value, int size, int color, boolean bold) {
         TextView t = new TextView(this);
         t.setText(value);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(color);
         t.setTextSize(size);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
@@ -29,46 +44,75 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(value);
         b.setTextColor(Color.WHITE);
-        b.setAllCaps(false);
-        b.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.rgb(170, 12, 24)));
+        b.setTextSize(15);
+        b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        b.setAllCaps(true);
+        b.setBackground(shape(Color.rgb(36, 155, 220), Color.rgb(8, 53, 100)));
         return b;
     }
 
     private void addButton(String title, Runnable action) {
         Button b = button(title);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(54));
         p.topMargin = dp(10);
         root.addView(b, p);
         b.setOnClickListener(v -> action.run());
     }
 
+    private void addLevel(String name, String creator, String difficulty, int color) {
+        LinearLayout card = new LinearLayout(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(12), dp(10), dp(12), dp(10));
+        card.setBackground(shape(Color.rgb(13, 66, 116), Color.rgb(5, 37, 75)));
+        TextView icon = label("◆", 27, color, true);
+        card.addView(icon, new LinearLayout.LayoutParams(dp(44), -2));
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView title = label(name, 17, Color.WHITE, true);
+        TextView by = label(creator + "  •  " + difficulty, 12, gold, true);
+        info.addView(title);
+        info.addView(by);
+        card.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(68));
+        p.topMargin = dp(9);
+        root.addView(card, p);
+        card.setOnClickListener(v -> Toast.makeText(this, "This level will be available after the URCLAIM server is connected.", Toast.LENGTH_SHORT).show());
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(9,9,9));
-        getWindow().setNavigationBarColor(Color.rgb(9,9,9));
+        getWindow().setStatusBarColor(deep);
+        getWindow().setNavigationBarColor(deep);
         showHome();
     }
 
     private void base(String heading, String subheading) {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(22), dp(34), dp(22), dp(24));
-        root.setBackgroundColor(Color.rgb(9,9,9));
-        TextView title = label(heading, 28, true);
-        title.setTextColor(Color.rgb(235,25,40));
+        root.setPadding(dp(18), dp(24), dp(18), dp(24));
+        root.setBackgroundColor(sky);
+        scroll.addView(root);
+        TextView cube = label("◆", 42, lime, true);
+        cube.setGravity(Gravity.CENTER);
+        root.addView(cube);
+        TextView title = label(heading, 27, Color.WHITE, true);
+        title.setGravity(Gravity.CENTER);
+        title.setShadowLayer(3, 2, 3, Color.BLACK);
         root.addView(title);
-        TextView sub = label(subheading, 14, false);
-        sub.setPadding(0, dp(6), 0, dp(22));
+        TextView sub = label(subheading, 12, gold, true);
+        sub.setGravity(Gravity.CENTER);
+        sub.setPadding(0, dp(5), 0, dp(18));
         root.addView(sub);
-        setContentView(root);
+        setContentView(scroll);
     }
 
     private void showHome() {
-        base("URCLAIM GDPS", "FREE MOD GDPS • ANDROID PROJECT");
-        addButton("MAIN LEVELS", () -> showLevels());
+        base("URCLAIM GDPS", "JUMP • FLY • PLAY  |  COMMUNITY SERVER");
+        addButton("PLAY / MAIN LEVELS", () -> showLevels());
         addButton("MODERATOR APPLICATION", () -> showModeratorInfo());
-        // Hidden easter egg: the lounge entry is intentionally not shown as a normal menu item.
-        TextView secret = label("URCLAIM", 1, false);
+        TextView secret = label("URCLAIM", 1, Color.WHITE, false);
         secret.setOnClickListener(v -> showLounge());
         root.addView(secret, new LinearLayout.LayoutParams(dp(2), dp(2)));
         secret.setContentDescription("Secret lounge");
@@ -77,20 +121,24 @@ public class MainActivity extends Activity {
     }
 
     private void showLevels() {
-        base("MAIN LEVELS", "URCLAIM community levels will appear here once the GDPS backend is connected.");
-        TextView empty = label("No levels have been synced yet.\n\nServer connection: not configured.", 16, false);
-        root.addView(empty);
+        base("MAIN LEVELS", "SELECT A LEVEL  •  URCLAIM GDPS");
+        addLevel("Coming Soon", "URCLAIM", "NORMAL", lime);
+        addLevel("Community Levels", "PLAYERS", "ONLINE SOON", gold);
+        TextView note = label("The level browser is ready for its server connection. These are menu placeholders, not playable levels yet.", 13, Color.WHITE, false);
+        note.setPadding(dp(4), dp(14), dp(4), dp(8));
+        root.addView(note);
         addButton("BACK", () -> showHome());
     }
 
     private void showModeratorInfo() {
-        base("MODERATOR APPLICATION", "Applications will be submitted to the URCLAIM server when the backend is connected.");
-        root.addView(label("Your application can be reviewed by the owner. Moderator permissions are granted only after server-side approval.", 16, false));
+        base("MODERATOR APPLICATION", "HELP THE URCLAIM COMMUNITY");
+        TextView info = label("Applications will be sent to the URCLAIM server after the backend is connected. The owner must approve moderator permissions.", 16, Color.WHITE, false);
+        root.addView(info);
         addButton("BACK", () -> showHome());
     }
 
     private void showLounge() {
-        base("URCLAIM LOUNGE", "Choose one option.");
+        base("URCLAIM LOUNGE", "SECRET ROOM  •  CHOOSE ONE");
         addButton("NOPE", () -> Toast.makeText(this, "Nope selected.", Toast.LENGTH_SHORT).show());
         addButton("???", () -> Toast.makeText(this, "The mystery option is locked for now.", Toast.LENGTH_SHORT).show());
         addButton("POO", () -> new AlertDialog.Builder(this)
