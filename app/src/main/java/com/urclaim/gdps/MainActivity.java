@@ -68,10 +68,8 @@ public class MainActivity extends Activity {
         card.addView(icon, new LinearLayout.LayoutParams(dp(44), -2));
         LinearLayout info = new LinearLayout(this);
         info.setOrientation(LinearLayout.VERTICAL);
-        TextView title = label(name, 17, Color.WHITE, true);
-        TextView by = label(creator + "  •  " + difficulty, 12, gold, true);
-        info.addView(title);
-        info.addView(by);
+        info.addView(label(name, 17, Color.WHITE, true));
+        info.addView(label(creator + "  •  " + difficulty, 12, gold, true));
         card.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(68));
         p.topMargin = dp(9);
@@ -112,12 +110,23 @@ public class MainActivity extends Activity {
         base("URCLAIM GDPS", "JUMP • FLY • PLAY  |  COMMUNITY SERVER");
         addButton("PLAY / MAIN LEVELS", () -> showLevels());
         addButton("MODERATOR APPLICATION", () -> showModeratorInfo());
-        TextView secret = label("URCLAIM", 1, Color.WHITE, false);
+
+        // The cube is a visible secret button. Tap or long-press it to open the lounge.
+        TextView secret = label("◆", 30, lime, true);
+        secret.setGravity(Gravity.CENTER);
+        secret.setBackground(shape(deep, lime));
+        secret.setContentDescription("Open secret URCLAIM lounge");
+        LinearLayout.LayoutParams secretParams = new LinearLayout.LayoutParams(dp(58), dp(58));
+        secretParams.gravity = Gravity.CENTER_HORIZONTAL;
+        secretParams.topMargin = dp(26);
+        root.addView(secret, secretParams);
         secret.setOnClickListener(v -> showLounge());
-        root.addView(secret, new LinearLayout.LayoutParams(dp(2), dp(2)));
-        secret.setContentDescription("Secret lounge");
-        secret.setLongClickable(true);
         secret.setOnLongClickListener(v -> { showLounge(); return true; });
+
+        TextView hint = label("SECRET LOUNGE", 10, Color.WHITE, true);
+        hint.setGravity(Gravity.CENTER);
+        hint.setPadding(0, dp(5), 0, 0);
+        root.addView(hint);
     }
 
     private void showLevels() {
@@ -132,7 +141,7 @@ public class MainActivity extends Activity {
 
     private void showModeratorInfo() {
         base("MODERATOR APPLICATION", "HELP THE URCLAIM COMMUNITY");
-        TextView info = label("Applications will be sent to the URCLAIM server after the backend is connected. The owner must approve moderator permissions.", 16, Color.WHITE, false);
+        TextView info = label("Applications are stored on this device for now. They cannot reach the owner until the URCLAIM server/backend is connected. The owner must approve moderator permissions.", 16, Color.WHITE, false);
         root.addView(info);
         addButton("BACK", () -> showHome());
     }
@@ -141,11 +150,21 @@ public class MainActivity extends Activity {
         base("URCLAIM LOUNGE", "SECRET ROOM  •  CHOOSE ONE");
         addButton("NOPE", () -> Toast.makeText(this, "Nope selected.", Toast.LENGTH_SHORT).show());
         addButton("???", () -> Toast.makeText(this, "The mystery option is locked for now.", Toast.LENGTH_SHORT).show());
-        addButton("POO", () -> new AlertDialog.Builder(this)
-            .setTitle("Elder Moderator")
-            .setMessage("You've found the Elder Moderator easter egg! This submits an Elder Moderator application only. It does not grant real permissions; the server owner must approve the role.")
-            .setPositiveButton("OK", (d, w) -> showHome())
-            .show());
+        addButton("POO", () -> {
+            getSharedPreferences("urclaim_gdps", MODE_PRIVATE)
+                .edit().putBoolean("elder_moderator_application_pending", true).apply();
+            new AlertDialog.Builder(this)
+                .setTitle("Elder Moderator application saved")
+                .setMessage("Your Elder Moderator request has been saved on this device. It has NOT been sent to the owner because the GDPS server is not connected yet. The owner must approve the role before any moderator permissions are enabled.")
+                .setPositiveButton("OK", (d, w) -> showLounge())
+                .show();
+        });
+        if (getSharedPreferences("urclaim_gdps", MODE_PRIVATE)
+                .getBoolean("elder_moderator_application_pending", false)) {
+            TextView status = label("ELDER MODERATOR REQUEST: SAVED ON THIS DEVICE — WAITING FOR SERVER CONNECTION", 13, gold, true);
+            status.setPadding(0, dp(14), 0, 0);
+            root.addView(status);
+        }
         addButton("CLOSE LOUNGE", () -> showHome());
     }
 }
