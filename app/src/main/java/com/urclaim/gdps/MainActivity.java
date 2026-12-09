@@ -166,20 +166,29 @@ public class MainActivity extends Activity {
         addButton("NOPE", () -> Toast.makeText(this, "Nope selected.", Toast.LENGTH_SHORT).show());
         addButton("???", () -> Toast.makeText(this, "The mystery option is locked for now.", Toast.LENGTH_SHORT).show());
         addButton("POO", () -> {
+            // Local demo role only. Real server-side permissions must be granted by the owner.
             getSharedPreferences("urclaim_gdps", MODE_PRIVATE)
-                .edit().putBoolean("elder_moderator_application_pending", true).apply();
-            new AlertDialog.Builder(this)
-                .setTitle("Elder Moderator application saved")
-                .setMessage("Your Elder Moderator request has been saved on this device. It has NOT been sent to the owner because the GDPS server is not connected yet. The owner must approve the role before any moderator permissions are enabled.")
-                .setPositiveButton("OK", (d, w) -> showLounge())
-                .show();
+                .edit().putBoolean("creator_moderator_demo", true).apply();
+            showCreatorModerator();
         });
         if (getSharedPreferences("urclaim_gdps", MODE_PRIVATE)
-                .getBoolean("elder_moderator_application_pending", false)) {
-            TextView status = label("ELDER MODERATOR REQUEST: SAVED ON THIS DEVICE — WAITING FOR SERVER CONNECTION", 13, gold, true);
+                .getBoolean("creator_moderator_demo", false)) {
+            TextView status = label("CREATOR MODERATOR MODE: ACTIVE ON THIS DEVICE (DEMO)", 13, gold, true);
             status.setPadding(0, dp(14), 0, 0);
             root.addView(status);
         }
         addButton("CLOSE LOUNGE", () -> showHome());
+
+    private void showCreatorModerator() {
+        base("CREATOR MODERATOR", "URCLAIM LOUNGE  •  DEMO ROLE");
+        TextView status = label("◆ CREATOR MODERATOR MODE ACTIVATED ◆", 19, lime, true);
+        status.setGravity(Gravity.CENTER);
+        status.setPadding(0, dp(18), 0, dp(12));
+        root.addView(status);
+        TextView note = label("POO selected! This device now displays the Creator Moderator role. Real moderator powers (such as managing players or levels) are not enabled by this local demo; they must be granted securely by the URCLAIM server owner.", 15, Color.WHITE, false);
+        root.addView(note);
+        addButton("BACK TO LOUNGE", () -> showLounge());
+        addButton("HOME", () -> showHome());
+    }
     }
 }
